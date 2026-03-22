@@ -1,0 +1,132 @@
+[
+    {
+      "term": "Osteoclast",
+      "correct": [
+        "A large multinucleated bone cell that absorbs bone tissue during growth and healing.",
+        "Macrophage-derived cells responsible for bone resorption by secreting acid and collagenase."
+      ],
+      "distractors": [
+        "A mesenchymal stem cell derivative that secretes osteoid.",
+        "A mature bone cell trapped within the lacunae that maintains the matrix.",
+        "Cells responsible for the calcification of the epiphyseal plate during endochondral ossification.",
+        "A cell that produces the synovial fluid found within articular joint capsules."
+      ]
+    },
+    {
+      "term": "Quadriceps Femoris",
+      "correct": [
+        "A group of four muscles on the anterior aspect of the thigh that function primarily to extend the knee.",
+        "The large muscle group comprising the rectus femoris, vastus lateralis, vastus medialis, and vastus intermedius."
+      ],
+      "distractors": [
+        "A group of muscles innervated by the sciatic nerve responsible for knee flexion.",
+        "A biarticular muscle group that primarily dorsiflexes the foot and extends the toes.",
+        "A medial compartment thigh muscle group innervated by the obturator nerve.",
+        "The primary flexor muscle of the hip joint originating on the lumbar spine."
+      ]
+    },
+    {
+      "term": "Actin",
+      "correct": [
+        "A highly conserved globular protein that polymerizes to form thin filaments in muscle fibers.",
+        "The structural protein of microfilaments that binds with myosin to produce muscle contraction."
+      ],
+      "distractors": [
+        "A thick filament motor protein that hydrolyzes ATP.",
+        "A regulatory protein that blocks the myosin-binding sites in relaxed muscle.",
+        "A calcium-binding protein located on the thin filament.",
+        "The elastic structural protein that anchors the thick filament to the Z-disc."
+      ]
+    },
+    {
+      "term": "Sarcomere",
+      "correct": [
+        "The fundamental repeating contractile unit of striated muscle tissue.",
+        "The segment of a myofibril bounded by two adjacent Z-discs."
+      ],
+      "distractors": [
+        "The specialized smooth endoplasmic reticulum that stores calcium.",
+        "The plasma membrane surrounding a single muscle fiber.",
+        "A bundle of muscle fibers encased in the perimysium.",
+        "The invaginations of the sarcolemma that propagate action potentials."
+      ]
+    },
+    {
+      "term": "Osteoblast",
+      "correct": [
+        "A specialized, bone-forming cell responsible for synthesizing and depositing the bone matrix.",
+        "Cells derived from mesenchymal stem cells that secrete osteoid and facilitate mineralization."
+      ],
+      "distractors": [
+        "A large multinucleated cell derived from the monocyte-macrophage lineage.",
+        "A mature bone cell connected to others via canaliculi.",
+        "A precursor cell that differentiates exclusively into chondrocytes.",
+        "A specialized fibroblast that synthesizes the dense regular connective tissue of ligaments."
+      ]
+    },
+    {
+      "term": "Diaphysis",
+      "correct": [
+        "The main midsection or shaft of a long bone.",
+        "The tubular portion of long bones composed primarily of compact cortical bone."
+      ],
+      "distractors": [
+        "The rounded end of a long bone covered with articular cartilage.",
+        "The growth plate region where longitudinal bone growth occurs.",
+        "The fibrous membrane covering the outer surface of a bone.",
+        "The spongy trabecular bone structure found at the articular extremities."
+      ]
+    },
+    {
+      "term": "Ligament",
+      "correct": [
+        "A tough band of dense regular connective tissue that connects bone to bone.",
+        "Passive soft tissue structures composed primarily of type I collagen that stabilize joints."
+      ],
+      "distractors": [
+        "A fibrous connective tissue that attaches muscle to bone.",
+        "A fluid-filled sac that reduces friction between moving tissues at a joint.",
+        "The tough, flexible connective tissue that covers the ends of bones at a joint.",
+        "The connective tissue layer that separates individual muscle fascicles."
+      ]
+    },
+    {
+      "term": "Eccentric Contraction",
+      "correct": [
+        "A type of muscle activation wherein the muscle lengthens while under tension.",
+        "A dynamic contraction where the external resistance exceeds the muscular force generated, often causing microtears."
+      ],
+      "distractors": [
+        "A contraction where the muscle shortens to overcome an external load.",
+        "A contraction where muscle tension changes but the muscle length remains constant.",
+        "A static contraction involving no change in joint angle.",
+        "An involuntary muscle twitch caused by a single action potential."
+      ]
+    },
+    {
+      "term": "Synovial Joint",
+      "correct": [
+        "A type of joint surrounded by a fluid-filled capsule that allows for considerable movement.",
+        "Diarthrotic joints characterized by an articular capsule lined by a specialized secretory membrane."
+      ],
+      "distractors": [
+        "A joint where bones are connected directly by a solid mass of hyaline cartilage.",
+        "An immovable joint where bones are bound by dense fibrous connective tissue.",
+        "A slightly movable joint connected by a pad of fibrocartilage.",
+        "A syndesmosis joint that relies strictly on interosseous membranes for stability."
+      ]
+    },
+    {
+      "term": "Motor Unit",
+      "correct": [
+        "A single alpha motor neuron and all the corresponding muscle fibers it innervates.",
+        "The functional structural unit of motor control in the musculoskeletal system."
+      ],
+      "distractors": [
+        "The specialized chemical synapse between a motor neuron and a muscle fiber.",
+        "A cluster of motor neuron cell bodies located in the ventral horn of the spinal cord.",
+        "The entire bundle of nerve fibers supplying a specific muscle compartment.",
+        "A sensory receptor within the muscle belly that detects changes in muscle length and tension."
+      ]
+    }
+  ]

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Flashcards</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; margin: 0; min-height: 100vh; box-sizing: border-box; }
+        .section-container { background-color: white; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); padding: 40px; width: 100%; max-width: 600px; text-align: center; display: none; }
+        
+        .primary-btn { background-color: #4f46e5; color: white; border: none; border-radius: 8px; padding: 12px 24px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; margin-top: 20px; }
+        .primary-btn:hover { background-color: #4338ca; }
+        .secondary-btn { background-color: #e2e8f0; color: #475569; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; margin-bottom: 20px; }
+        .secondary-btn:hover { background-color: #cbd5e1; }
+
+        .prompt-box { margin-top: 30px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: left; }
+        .prompt-box h4 { margin: 0 0 10px 0; color: #1e293b; }
+        .prompt-text { background-color: #1e293b; color: #f8fafc; padding: 15px; border-radius: 6px; font-family: monospace; font-size: 13px; white-space: pre-wrap; margin-bottom: 15px; line-height: 1.5;}
+        
+        #upload-section { display: block; }
+        
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        .dashboard-controls { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .dashboard-controls button { margin-top: 0; margin-bottom: 0; }
+        
+        #deck-preview { max-height: 400px; overflow-y: auto; text-align: left; padding-right: 10px; }
+        
+        .term-card { background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin-bottom: 15px; border-radius: 0 8px 8px 0; position: relative; }
+        .term-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .term-title { font-weight: bold; font-size: 18px; color: #1e293b; }
+        
+        .badges-container { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .stat-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .stat-unseen { background-color: #e2e8f0; color: #64748b; }
+        .stat-good { background-color: #dcfce7; color: #16a34a; }
+        .stat-bad { background-color: #fee2e2; color: #dc2626; }
+        .stat-okay { background-color: #fef08a; color: #854d0e; }
+        .stat-views { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .term-correct { color: #16a34a; font-size: 15px; margin-top: 8px; font-weight: bold;}
+        .term-distractors { color: #64748b; font-size: 13px; margin-top: 8px; line-height: 1.4; }
+        
+        #term-display { font-size: 28px; margin-bottom: 30px; color: #333; transition: font-family 0.2s; }
+        .options-grid { display: flex; flex-direction: column; gap: 15px; }
+        
+        .option-btn { background-color: #e0e7ff; color: black; border: 2px solid #c7d2fe; border-radius: 8px; padding: 15px; font-size: 16px; cursor: pointer; transition: all 0.3s ease; text-align: left; font-weight: normal; }
+        .option-btn:hover:not(:disabled) { background-color: #c7d2fe; }
+        .option-btn:disabled { opacity: 0.9; cursor: default; }
+        
+        .feedback { margin-top: 20px; font-weight: bold; min-height: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="section-container" id="upload-section">
+    <h2>Load a Flashcard Deck</h2>
+    <p style="color: #64748b; margin-bottom: 20px;">Select a JSON file to begin studying.</p>
+    <input type="file" id="file-input" accept=".json">
+
+    <div class="prompt-box">
+        <h4>Need to generate a new deck?</h4>
+        <p style="font-size: 14px; color: #64748b;">Copy this prompt and paste it into an AI to get a perfectly formatted JSON file.</p>
+        
+        <div class="prompt-text" id="ai-prompt">Act as an expert educator. Create a flashcard deck for the subject of [INSERT TOPIC HERE]. 
+
+Generate exactly [INSERT NUMBER] terms. You must output strictly valid JSON format. Do not include markdown formatting or explanation text outside the JSON block.
+
+Format each object in the array exactly like this:
+{
+  "term": "The concept or vocabulary word",
+  "correct": [
+    "The primary accurate definition",
+    "An optional alternative way to phrase the correct definition"
+  ],
+  "distractors": [
+    "Plausible wrong answer 1",
+    "Plausible wrong answer 2",
+    "Plausible wrong answer 3",
+    "Plausible wrong answer 4"
+  ]
+}
+
+CRITICAL INSTRUCTION: The distractors must be highly contextual and scientifically/historically relevant to the term. Target common misconceptions to prevent the student from using simple process of elimination.</div>
+        
+        <button class="secondary-btn" style="margin-bottom: 0;" onclick="copyPrompt()" id="copy-btn">Copy Prompt</button>
+    </div>
+</div>
+
+<div class="section-container" id="dashboard-section">
+    <div class="dashboard-header">
+        <h2 style="margin: 0;">Deck Overview</h2>
+        <span id="term-count" style="color: #64748b; font-weight: bold;">0 Terms</span>
+    </div>
+    
+    <div id="deck-preview"></div>
+    
+    <div class="dashboard-controls">
+        <button class="secondary-btn" onclick="restartDeck()">Restart Deck</button>
+        <button class="primary-btn" onclick="startQuiz()">Start Quiz</button>
+    </div>
+</div>
+
+<div class="section-container" id="quiz-section">
+    <button class="secondary-btn" onclick="goToDashboard()">&larr; Back to Dashboard</button>
+    
+    <div id="term-display">Loading...</div>
+    <div class="options-grid" id="options-container"></div>
+    <div id="feedback" class="feedback"></div>
+</div>
+
+<script>
+    let flashcards = [];
+    let currentCardIndex = 0;
+    let cardsPlayedThisRound = 0;
+    
+    // --- NEW: Track the last card shown ---
+    let lastCardIndex = -1; 
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSuccessSound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1);
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.3);
+    }
+
+    const fonts = ["'Courier New', Courier, monospace", "'Georgia', serif", "'Times New Roman', Times, serif", "'Trebuchet MS', Helvetica, sans-serif", "'Comic Sans MS', cursive, sans-serif", "Arial, sans-serif"];
+
+    function copyPrompt() {
+        const promptText = document.getElementById('ai-prompt').innerText;
+        navigator.clipboard.writeText(promptText).then(() => {
+            const copyBtn = document.getElementById('copy-btn');
+            copyBtn.innerText = "Copied!";
+            copyBtn.style.backgroundColor = "#dcfce7";
+            copyBtn.style.color = "#16a34a";
+            setTimeout(() => {
+                copyBtn.innerText = "Copy Prompt";
+                copyBtn.style.backgroundColor = "#e2e8f0";
+                copyBtn.style.color = "#475569";
+            }, 2000);
+        });
+    }
+
+    function showSection(sectionId) {
+        document.getElementById('upload-section').style.display = 'none';
+        document.getElementById('dashboard-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById(sectionId).style.display = 'block';
+    }
+
+    document.getElementById('file-input').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const rawData = JSON.parse(e.target.result);
+                flashcards = rawData.map(card => {
+                    return {
+                        ...card,
+                        stats: { correct: 0, incorrect: 0 }
+                    };
+                });
+                buildDashboard();
+                showSection('dashboard-section');
+            } catch (error) {
+                alert("Error reading file. Please make sure it is a valid JSON deck.");
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    function goToDashboard() {
+        buildDashboard(); 
+        showSection('dashboard-section');
+    }
+
+    function restartDeck() {
+        if (confirm("Are you sure you want to reset your progress for this deck?")) {
+            flashcards.forEach(card => {
+                card.stats.correct = 0;
+                card.stats.incorrect = 0;
+            });
+            lastCardIndex = -1; // Reset the memory tracker too
+            buildDashboard(); 
+        }
+    }
+
+    function buildDashboard() {
+        document.getElementById('term-count').innerText = `${flashcards.length} Terms`;
+        const previewContainer = document.getElementById('deck-preview');
+        previewContainer.innerHTML = ""; 
+
+        flashcards.forEach((card, index) => {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'term-card';
+            
+            const totalAttempts = card.stats.correct + card.stats.incorrect;
+            const currentWeight = 3 - card.stats.correct + (card.stats.incorrect * 2);
+            
+            let badgeHTML = '';
+            
+            if (totalAttempts === 0) {
+                badgeHTML = `<span class="stat-badge stat-unseen">Unseen</span>`;
+            } else if (currentWeight <= 0) {
+                badgeHTML = `<span class="stat-badge stat-good">Mastered 🏆</span>`;
+            } else {
+                const accuracy = Math.round((card.stats.correct / totalAttempts) * 100);
+                let badgeClass = 'stat-okay'; 
+                if (accuracy >= 80) badgeClass = 'stat-good'; 
+                if (accuracy < 50) badgeClass = 'stat-bad';   
+                badgeHTML = `<span class="stat-badge ${badgeClass}">${accuracy}% Accuracy</span>`;
+            }
+
+            if (totalAttempts > 0) {
+                badgeHTML += `<span class="stat-badge stat-views">Seen: ${totalAttempts}x</span>`;
+            }
+
+            const correctText = Array.isArray(card.correct) ? card.correct.join(' <br>✓ ') : card.correct;
+            const distractorsText = card.distractors.join(' &bull; ');
+
+            cardElement.innerHTML = `
+                <div class="term-header">
+                    <div class="term-title">${index + 1}. ${card.term}</div>
+                    <div class="badges-container">${badgeHTML}</div>
+                </div>
+                <div class="term-correct">✓ ${correctText}</div>
+                <div class="term-distractors"><strong>Distractors:</strong> ${distractorsText}</div>
+            `;
+            previewContainer.appendChild(cardElement);
+        });
+    }
+
+    // --- UPDATED: The Anti-Repeat Logic ---
+    function getNextCardIndex() {
+        let pool = [];
+        let uniqueCardsInPool = new Set(); // Track how many unique cards are left
+
+        flashcards.forEach((card, index) => {
+            let weight = 3 - card.stats.correct + (card.stats.incorrect * 2);
+            if (weight > 0) {
+                uniqueCardsInPool.add(index);
+                for(let i = 0; i < weight; i++) {
+                    pool.push(index);
+                }
+            }
+        });
+
+        if (pool.length === 0) return -1; 
+
+        let nextIndex;
+        
+        // If there is more than 1 card left to study, make sure we don't repeat
+        if (uniqueCardsInPool.size > 1) {
+            do {
+                nextIndex = pool[Math.floor(Math.random() * pool.length)];
+            } while (nextIndex === lastCardIndex);
+        } else {
+            // Only 1 card left, we have no choice but to show it again
+            nextIndex = pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        lastCardIndex = nextIndex; // Save it for next time
+        return nextIndex;
+    }
+
+    function startQuiz() {
+        cardsPlayedThisRound = 0; 
+        showSection('quiz-section');
+        loadCard();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function loadCard() {
+        document.getElementById('feedback').innerText = "";
+        
+        currentCardIndex = getNextCardIndex();
+        
+        if (currentCardIndex === -1) {
+            alert("Congratulations! You have mastered this deck for the current session.");
+            goToDashboard();
+            return;
+        }
+
+        const card = flashcards[currentCardIndex];
+        const randomFont = fonts[Math.floor(Math.random() * fonts.length)];
+        
+        const termElement = document.getElementById('term-display');
+        termElement.innerText = card.term;
+        termElement.style.fontFamily = randomFont;
+
+        const correctOptions = Array.isArray(card.correct) ? card.correct : [card.correct];
+        const activeCorrectAnswer = correctOptions[Math.floor(Math.random() * correctOptions.length)];
+
+        const shuffledDistractors = shuffleArray([...card.distractors]);
+        const selectedDistractors = shuffledDistractors.slice(0, 3);
+
+        let allOptions = [activeCorrectAnswer, ...selectedDistractors];
+        allOptions = shuffleArray(allOptions);
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = ""; 
+
+        allOptions.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(option, activeCorrectAnswer);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        const feedbackElement = document.getElementById('feedback');
+        const currentCard = flashcards[currentCardIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+
+        let isCorrect = (selected === correct);
+        let delayBeforeNextCard = 800; 
+
+        if (isCorrect) {
+            currentCard.stats.correct += 1; 
+            playSuccessSound(); 
+            feedbackElement.innerText = "Correct! Loading next...";
+            feedbackElement.style.color = "#16a34a"; 
+        } else {
+            currentCard.stats.incorrect += 1; 
+            feedbackElement.innerText = "Incorrect. Review the answer below.";
+            feedbackElement.style.color = "#dc2626"; 
+            delayBeforeNextCard = 2500; 
+        }
+
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            
+            if (btn.innerText === correct) {
+                btn.style.backgroundColor = "#dcfce7"; 
+                btn.style.borderColor = "#16a34a";     
+                btn.style.color = "#16a34a";           
+                btn.style.fontWeight = "bold";
+            }
+            
+            if (btn.innerText === selected && !isCorrect) {
+                btn.style.backgroundColor = "#fee2e2"; 
+                btn.style.borderColor = "#dc2626";     
+                btn.style.color = "#dc2626";           
+            }
+        });
+
+        setTimeout(() => {
+            cardsPlayedThisRound++;
+            if (cardsPlayedThisRound >= 5) {
+                goToDashboard();
+            } else {
+                loadCard();
+            }
+        }, delayBeforeNextCard); 
+    }
+</script>
+</body>
+</html>
